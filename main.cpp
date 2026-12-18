@@ -11,6 +11,8 @@
 #if BEMAN_UTF_VIEW_USE_MODULES()
 import std;
 import beman.utf_view;
+#else
+#error "should not happen!"
 #endif
 
 auto main() -> int

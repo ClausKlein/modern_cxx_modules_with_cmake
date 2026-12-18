@@ -17,5 +17,5 @@ if(CMAKE_CXX_STDLIB_MODULES_JSON)
     )
 endif()
 
-target_link_libraries(utf_view_smoke PRIVATE beman::utf_view)
+target_link_libraries(utf_view_smoke PRIVATE beman::utf_view beman::transform_view)
 add_test(NAME utf_view_smoke COMMAND utf_view_smoke)
