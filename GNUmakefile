@@ -8,9 +8,21 @@ MAKEFLAGS+= --warn-undefined-variables  # Warn when an undefined variable is ref
 ########################################################################################
 
 ifeq ($(origin CXX),default)
-  export CXX:= clang++
-  export CC:= clang
+  export CXX:= g++-16
+  export CC:= gcc-16
+  export CXXFLAGS:= -stdlib=libc++
 endif
+
+# TODO: export CMAKE_CXX_COMPILER_LAUNCHER=ccache
+# TODO: export CMAKE_C_COMPILER_LAUNCHER=ccache
+export CMAKE_CONFIG_TYPE=Release
+export CMAKE_CONFIGURATION_TYPES="Release;Debug"
+export CMAKE_EXPORT_COMPILE_COMMANDS=YES
+export CMAKE_GENERATOR=Ninja
+# XXX export CMAKE_INSTALL_PREFIX="${HOME}/.local"
+# XXX export CMAKE_PREFIX_PATH="${HOME}/.local"
+
+export CMAKE_PREFIX_PATH:=$(CURDIR)/stagedir:${CMAKE_PREFIX_PATH}
 
 .PHONY: all doc distclean
 
@@ -21,7 +33,8 @@ all: CMakeLists.txt
   -D CMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$(CURDIR)/stagedir \
   -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF \
   --debug-find-pkg=beman.utf_view --debug-find-pkg=beman.transform_view \
-  -D BEMAN_UTF_VIEW_USE_MODULES=OFF -D BEMAN_TRANSFORM_VIEW_USE_MODULES=OFF
+  #XXX -D BEMAN_UTF_VIEW_USE_MODULES=OFF -D BEMAN_TRANSFORM_VIEW_USE_MODULES=OFF
+	ln -fs build/compile_commands.json .
 	cmake --build build
 	ctest --test-dir build --output-on-failure
 
@@ -29,7 +42,7 @@ doc: cpp-library-modules-with-cmake.md
 	pandoc cpp-library-modules-with-cmake.md -s --toc -o cpp-library-modules-with-cmake.html
 
 distclean:
-	rm -rf build *.html
+	rm -rf build *.html compile_commands.json *~ .*~
 
 # Anything we don't know how to build will use this rule.
 % ::

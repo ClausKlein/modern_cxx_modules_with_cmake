@@ -1,3 +1,5 @@
 *.html
+/.cache
 /build
 /stagedir
+compile_commands.json

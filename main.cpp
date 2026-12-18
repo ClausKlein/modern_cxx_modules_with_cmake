@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <algorithm>
+#include <string_view>
+
 #include <beman/transform_view/transform_view.hpp>
 #include <beman/utf_view/utf_view.hpp>
-#include <string_view>
+
+#include <beman/utf_view/config.hpp>
 
 #if BEMAN_UTF_VIEW_USE_MODULES()
 import std;
