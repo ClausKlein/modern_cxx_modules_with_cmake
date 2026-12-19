@@ -195,7 +195,7 @@ if(BEMAN_UTF_VIEW_USE_MODULES)
         BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/include"
         FILES "${CMAKE_CURRENT_SOURCE_DIR}/include/beman/utf_view/utf_view.cppm"
     )
-    target_link_libraries(beman.utf_view PRIVATE beman::transform_view)
+    target_link_libraries(beman.utf_view PUBLIC beman::transform_view)
 else()
     add_library(beman.utf_view INTERFACE)
     set(api_scope INTERFACE)

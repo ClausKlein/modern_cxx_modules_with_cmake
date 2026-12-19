@@ -39,8 +39,13 @@ all: CMakeLists.txt
 	cmake --build build
 	ctest --test-dir build --output-on-failure
 
-doc: cpp-library-modules-with-cmake.md
-	pandoc cpp-library-modules-with-cmake.md -s --toc -o cpp-library-modules-with-cmake.html
+doc: cpp-library-modules-with-cmake.html transitioning-to-modules.html
+
+cpp-library-modules-with-cmake.html: cpp-library-modules-with-cmake.md
+	pandoc $< -s --toc -o $@
+
+transitioning-to-modules.html: transitioning-to-modules.md
+	pandoc $< -s --toc -o $@
 
 distclean:
 	rm -rf .cache build *.html compile_commands.json *~ .*~
