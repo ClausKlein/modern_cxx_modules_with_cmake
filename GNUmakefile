@@ -8,8 +8,8 @@ MAKEFLAGS+= --warn-undefined-variables  # Warn when an undefined variable is ref
 ########################################################################################
 
 ifeq ($(origin CXX),default)
-  export CXX:= g++-16
-  export CC:= gcc-16
+  export CXX:= clang++-23
+  export CC:= clang-23
   export CXXFLAGS:= -stdlib=libc++
 endif
 
@@ -32,19 +32,17 @@ all: CMakeLists.txt
   -D CMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$(CURDIR)/stagedir \
   -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF \
   --log-level=VERBOSE \
-  --debug-find-pkg=beman.utf_view --debug-find-pkg=beman.transform_view \
-  -D BEMAN_UTF_VIEW_USE_MODULES=ON -D BEMAN_TRANSFORM_VIEW_USE_MODULES=ON \
+  # --debug-find-pkg=beman.utf_view --debug-find-pkg=beman.transform_view \
+  # -D BEMAN_UTF_VIEW_USE_MODULES=ON -D BEMAN_TRANSFORM_VIEW_USE_MODULES=ON \
   # XXX -D CMAKE_PROJECT_TOP_LEVEL_INCLUDES=$(CURDIR)/cmake/provide_dependency.cmake
 	ln -fs build/compile_commands.json .
 	cmake --build build
 	ctest --test-dir build --output-on-failure
 
-doc: cpp-library-modules-with-cmake.html transitioning-to-modules.html
+doc: cpp-library-modules-with-cmake.html transitioning-to-modules.html \
+cpp20-23-modules-cheat-sheet.html
 
-cpp-library-modules-with-cmake.html: cpp-library-modules-with-cmake.md
-	pandoc $< -s --toc -o $@
-
-transitioning-to-modules.html: transitioning-to-modules.md
+%.html: %.md
 	pandoc $< -s --toc -o $@
 
 distclean:
