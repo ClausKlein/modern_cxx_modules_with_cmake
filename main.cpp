@@ -2,10 +2,13 @@
 
 #include <algorithm>
 #include <string_view>
-
+//
+// only to test what happens if already included by other library headers
+//
 #include <beman/transform_view/transform_view.hpp>
 #include <beman/utf_view/utf_view.hpp>
 
+// to get BEMAN_UTF_VIEW_USE_MODULES()
 #include <beman/utf_view/config.hpp>
 
 #if BEMAN_UTF_VIEW_USE_MODULES()

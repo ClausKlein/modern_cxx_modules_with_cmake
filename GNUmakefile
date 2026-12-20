@@ -39,14 +39,17 @@ all: CMakeLists.txt
 	cmake --build build
 	ctest --test-dir build --output-on-failure
 
-doc: README.html cpp-library-modules-with-cmake.html transitioning-to-modules.html \
-cpp20-23-modules-cheat-sheet.html my-notes.html
+MD_FILES := $(wildcard *.md)
+HTML_FILES := $(MD_FILES:.md=.html)
+
+doc: $(HTML_FILES)
 
 %.html: %.md
 	pandoc $< -s --toc -o $@
 
 distclean:
-	rm -rf .cache build *.html compile_commands.json *~ .*~
+	rm -rf .cache build *.html compile_commands.json
+	find . -name '*~' -delete
 
 # Anything we don't know how to build will use this rule.
 % ::

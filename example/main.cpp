@@ -4,6 +4,6 @@ import example.text_size;
 
 auto main() -> int
 {
-    static_assert(example::text_size("abc") == 3);
-    return 0;
+  static_assert(example::text_size("abc") == 3);
+  return 0;
 }
