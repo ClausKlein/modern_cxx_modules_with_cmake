@@ -39,8 +39,8 @@ all: CMakeLists.txt
 	cmake --build build
 	ctest --test-dir build --output-on-failure
 
-doc: cpp-library-modules-with-cmake.html transitioning-to-modules.html \
-cpp20-23-modules-cheat-sheet.html
+doc: README.html cpp-library-modules-with-cmake.html transitioning-to-modules.html \
+cpp20-23-modules-cheat-sheet.html my-notes.html
 
 %.html: %.md
 	pandoc $< -s --toc -o $@
