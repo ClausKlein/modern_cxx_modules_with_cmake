@@ -7,10 +7,9 @@
 #include <string_view>
 
 namespace example {
-    constexpr auto text_size(std::string_view text) noexcept -> std::size_t
-    {
-        return text.size();
-    }
-}
+[[nodiscard]] constexpr auto text_size(std::string_view text) noexcept
+  -> std::size_t
+{ return text.size(); }
+} // namespace example
 
 #endif

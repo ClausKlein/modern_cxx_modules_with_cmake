@@ -15,21 +15,23 @@ endif
 
 # TODO: export CMAKE_CXX_COMPILER_LAUNCHER=ccache
 # TODO: export CMAKE_C_COMPILER_LAUNCHER=ccache
-export CMAKE_CONFIG_TYPE=Release
+export CMAKE_BUILD_TYPE?=Release
+export CMAKE_CONFIG_TYPE?=Release
 export CMAKE_CONFIGURATION_TYPES="Release;Debug"
-export CMAKE_EXPORT_COMPILE_COMMANDS=YES
-export CMAKE_GENERATOR=Ninja
+export CMAKE_EXPORT_COMPILE_COMMANDS:=YES
+export CMAKE_GENERATOR?=Ninja
+
+export CTEST_OUTPUT_ON_FAILURE=YES
 
 export CMAKE_INSTALL_PREFIX:=$(CURDIR)/stagedir
 export CMAKE_PREFIX_PATH:=$(CURDIR)/stagedir:${CMAKE_PREFIX_PATH}
 
-.PHONY: all doc distclean
+.PHONY: all check_installed_version doc distclean
 
 # default target rule
 all: CMakeLists.txt
 	cmake --version
 	cmake -S . -B build -G Ninja -D CMAKE_CXX_STANDARD=26 \
-  -D CMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$(CURDIR)/stagedir \
   -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF \
   --log-level=VERBOSE \
   # --debug-find-pkg=beman.utf_view --debug-find-pkg=beman.transform_view \
@@ -38,6 +40,11 @@ all: CMakeLists.txt
 	ln -fs build/compile_commands.json .
 	cmake --build build
 	ctest --test-dir build --output-on-failure
+
+check-installed-version: all install
+	cmake -S example -G Ninja -B build/$@ -D CMAKE_CXX_STANDARD=26 \
+  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
+	ninja -C build/$@ test
 
 MD_FILES := $(wildcard *.md)
 HTML_FILES := $(MD_FILES:.md=.html)
