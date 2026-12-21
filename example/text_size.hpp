@@ -15,13 +15,14 @@ namespace example {
 [[nodiscard]] constexpr auto
 total_text_size(std::span<const std::string_view> texts) noexcept -> std::size_t
 {
-  const auto my_intern_helper = [](std::string_view text) noexcept {
+  // As a teaching artifact it demonstrates "helper scoped to the function",
+  const auto scoped_test_size = [](std::string_view text) noexcept {
     return text_size(text);
   };
 
   std::size_t total = 0;
   for (auto text : texts) {
-    total += my_intern_helper(text);
+    total += scoped_test_size(text);
   }
   return total;
 }

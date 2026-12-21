@@ -26,7 +26,8 @@ export CTEST_OUTPUT_ON_FAILURE=YES
 export CMAKE_INSTALL_PREFIX:=$(CURDIR)/stagedir
 export CMAKE_PREFIX_PATH:=$(CURDIR)/stagedir:${CMAKE_PREFIX_PATH}
 
-.PHONY: all check_installed_version doc distclean
+.PHONY: all install-build-with-gcc install-build-with-clang \
+	check-installed-version doc mostlyclean distclean
 
 # default target rule
 all: CMakeLists.txt
@@ -41,11 +42,18 @@ all: CMakeLists.txt
 	cmake --build build
 	ctest --test-dir build --output-on-failure
 
-# NOTE: needs to install it manually first! CK
-check-installed-version: # XXX NO! all install
+check-installed-version: mostlyclean
 	cmake -S example -G Ninja -B build/$@ -D CMAKE_CXX_STANDARD=26 \
   -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
 	ninja -C build/$@ test
+
+install-build-with-clang:
+	CXX=clang++-23 CXXFLAGS=-stdlib=libc++ $(MAKE) GNUMAKEFLAGS= mostlyclean all install
+	CXX=g++-16 CXXFLAGS='' $(MAKE) GNUMAKEFLAGS= check-installed-version
+
+install-build-with-gcc:
+	CXX=g++-16 CXXFLAGS='' $(MAKE) GNUMAKEFLAGS= mostlyclean all install
+	CXX=clang++-23 CXXFLAGS=-stdlib=libc++ $(MAKE) GNUMAKEFLAGS= check-installed-version
 
 MD_FILES := $(wildcard *.md)
 HTML_FILES := $(MD_FILES:.md=.html)
@@ -55,7 +63,10 @@ doc: $(HTML_FILES)
 %.html: %.md
 	pandoc $< -s --wrap=auto --columns=87 --toc -o $@
 
-distclean:
+distclean: mostlyclean
+	rm -rf stagedir
+
+mostlyclean:
 	rm -rf .cache build *.html compile_commands.json
 	find . -name '*~' -delete
 
