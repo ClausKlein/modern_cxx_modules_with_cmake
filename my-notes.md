@@ -116,17 +116,20 @@ bash-5.3$ gmake distclean
 rm -rf .cache build *.html compile_commands.json
 
 bash-5.3$ gmake check-installed-version
-cmake -S example -G Ninja -B build/check-installed-version -D CMAKE_CXX_STANDARD=26 \
+cmake -S example -G Ninja -B build/check-installed-version \
+  -D CMAKE_CXX_STANDARD=26 \
   -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
 -- The CXX compiler identification is Clang 23.1.2
 -- Detecting CXX compiler ABI info
 -- Detecting CXX compiler ABI info - done
--- Check for working CXX compiler: /usr/local/Cellar/llvm/23.1.2/bin/clang++-23 - skipped
+-- Check for working CXX compiler:
+    /usr/local/Cellar/llvm/23.1.2/bin/clang++-23 - skipped
 -- Detecting CXX compile features
 -- Detecting CXX compile features - done
 -- Configuring done (3.2s)
 -- Generating done (0.0s)
--- Build files have been written to: /Users/clausklein/Downloads/beman/build/check-installed-version
+-- Build files have been written to:
+    /Users/clausklein/Downloads/beman/build/check-installed-version
 ninja -C build/check-installed-version test
 ninja: Entering directory `build/check-installed-version'
 [11/12] Running tests...
@@ -139,7 +142,8 @@ Test project /Users/clausklein/Downloads/beman/build/check-installed-version
 Total Test time (real) =   0.70 sec
 
 bash-5.3$ CXX=g++-16 gmake check-installed-version
-cmake -S example -G Ninja -B build/check-installed-version -D CMAKE_CXX_STANDARD=26 \
+cmake -S example -G Ninja -B build/check-installed-version \
+  -D CMAKE_CXX_STANDARD=26 \
   -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
 -- The CXX compiler identification is GNU 16.2.0
 -- Checking whether CXX compiler has -isysroot
@@ -153,7 +157,8 @@ cmake -S example -G Ninja -B build/check-installed-version -D CMAKE_CXX_STANDARD
 -- Detecting CXX compile features - done
 -- Configuring done (7.9s)
 -- Generating done (0.0s)
--- Build files have been written to: /Users/clausklein/Downloads/beman/build/check-installed-version
+-- Build files have been written to:
+    /Users/clausklein/Downloads/beman/build/check-installed-version
 ninja -C build/check-installed-version test
 ninja: Entering directory `build/check-installed-version'
 [11/12] Running tests...

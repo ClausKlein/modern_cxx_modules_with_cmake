@@ -53,7 +53,7 @@ HTML_FILES := $(MD_FILES:.md=.html)
 doc: $(HTML_FILES)
 
 %.html: %.md
-	pandoc $< -s --toc -o $@
+	pandoc $< -s --wrap=auto --columns=87 --toc -o $@
 
 distclean:
 	rm -rf .cache build *.html compile_commands.json
