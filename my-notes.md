@@ -52,3 +52,117 @@ macro to adapt to either installation, but setting the CMake option to `OFF` in
 the consumer leaves the installed generated header unchanged. The source-level
 marker describes the package variant. CMake still needs matching exported
 targets and module metadata to build its import graph.
+
+## Problems with `module :private;`
+
+### g++-16 does not support this!
+
+```cpp
+// Global module fragment. Keep the existing header declarations
+// attached to the global module so they can be re-exported below.
+module;
+#include <example/text_size.hpp>
+
+export module example.text_size;
+import std;
+
+export namespace example {
+    // Re-export the existing header function.
+    using ::example::text_size;
+
+    // Public API. Importers can call this function.
+    [[nodiscard]] auto
+    total_text_size(std::span<const std::string_view> texts) noexcept
+        -> std::size_t;
+} // namespace example
+
+static_assert(std::same_as<decltype(example::text_size("abc")), std::size_t>);
+
+// Private module fragment. This .cppm is the module's sole unit.
+module :private;
+
+namespace example {
+namespace {
+    // Internal helper. The unnamed namespace gives it internal linkage.
+    [[nodiscard]] auto my_intern_helper(std::string_view text) noexcept
+        -> std::size_t
+    {
+        return text_size(text);
+    }
+} // namespace
+
+// Definition of the public function declared above.
+// Importers call it through the exported declaration.
+auto total_text_size(std::span<const std::string_view> texts) noexcept
+    -> std::size_t
+{
+    std::size_t total = 0;
+    for (auto text : texts) {
+        total += my_intern_helper(text);
+    }
+    return total;
+}
+} // namespace example
+```
+
+### A possible solution is current example project!
+
+Each consumer can build its own BMI from the installed module interface. The
+`inline total_text_size()` definition eliminates the out-of-line symbol that
+failed to link across libc++ and libstdc++.
+
+```bash
+bash-5.3$ gmake distclean
+rm -rf .cache build *.html compile_commands.json
+
+bash-5.3$ gmake check-installed-version
+cmake -S example -G Ninja -B build/check-installed-version -D CMAKE_CXX_STANDARD=26 \
+  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
+-- The CXX compiler identification is Clang 23.1.2
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/Cellar/llvm/23.1.2/bin/clang++-23 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (3.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/clausklein/Downloads/beman/build/check-installed-version
+ninja -C build/check-installed-version test
+ninja: Entering directory `build/check-installed-version'
+[11/12] Running tests...
+Test project /Users/clausklein/Downloads/beman/build/check-installed-version
+    Start 1: example_test
+1/1 Test #1: example_test .....................   Passed    0.32 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.70 sec
+
+bash-5.3$ CXX=g++-16 gmake check-installed-version
+cmake -S example -G Ninja -B build/check-installed-version -D CMAKE_CXX_STANDARD=26 \
+  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
+-- The CXX compiler identification is GNU 16.2.0
+-- Checking whether CXX compiler has -isysroot
+-- Checking whether CXX compiler has -isysroot - yes
+-- Checking whether CXX compiler supports OSX deployment target flag
+-- Checking whether CXX compiler supports OSX deployment target flag - yes
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/local/bin/g++-16 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (7.9s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/clausklein/Downloads/beman/build/check-installed-version
+ninja -C build/check-installed-version test
+ninja: Entering directory `build/check-installed-version'
+[11/12] Running tests...
+Test project /Users/clausklein/Downloads/beman/build/check-installed-version
+    Start 1: example_test
+1/1 Test #1: example_test .....................   Passed    0.63 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.73 sec
+bash-5.3$
+```
