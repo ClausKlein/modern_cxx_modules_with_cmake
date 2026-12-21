@@ -23,8 +23,6 @@ else()
         PUBLIC
             FILE_SET HEADERS BASE_DIRS .. FILES ../example/text_size.hpp
             FILE_SET CXX_MODULES BASE_DIRS .. FILES ../example/test_size.cppm
-        # NOTE: not used to keep the implentaion as header only! CK
-        # XXX PRIVATE ../example/text_size_impl.cpp
     )
     target_compile_features(example PUBLIC cxx_std_23)
 
