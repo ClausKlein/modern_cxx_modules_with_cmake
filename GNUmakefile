@@ -41,7 +41,7 @@ all: CMakeLists.txt
 	cmake --build build
 	ctest --test-dir build --output-on-failure
 
-# NOTE: needs to install it manualy first! CK
+# NOTE: needs to install it manually first! CK
 check-installed-version: # XXX NO! all install
 	cmake -S example -G Ninja -B build/$@ -D CMAKE_CXX_STANDARD=26 \
   -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
