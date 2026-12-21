@@ -111,63 +111,68 @@ Each consumer can build its own BMI from the installed module interface. The
 `inline total_text_size()` definition eliminates the out-of-line symbol that
 failed to link across libc++ and libstdc++.
 
+#### Either
+
 ```bash
-bash-5.3$ gmake distclean
+bash-5.3$ gmake install-build-with-clang -n
+CXX=clang++-23 CXXFLAGS=-stdlib=libc++ gmake GNUMAKEFLAGS= mostlyclean all install
+gmake[1]: Entering directory '/Users/clausklein/Downloads/beman'
 rm -rf .cache build *.html compile_commands.json
+find . -name '*~' -delete
+cmake --version
+cmake -S . -B build -G Ninja -D CMAKE_CXX_STANDARD=26 \
+  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF \
+  --log-level=VERBOSE \
+  # --debug-find-pkg=beman.utf_view --debug-find-pkg=beman.transform_view \
+  # -D BEMAN_UTF_VIEW_USE_MODULES=ON -D BEMAN_TRANSFORM_VIEW_USE_MODULES=ON \
+  # XXX -D CMAKE_PROJECT_TOP_LEVEL_INCLUDES=/Users/clausklein/Downloads/beman/cmake/provide_dependency.cmake
+ln -fs build/compile_commands.json .
+cmake --build build
+ctest --test-dir build --output-on-failure
+ninja --version
+ninja -C build install -v
+gmake[1]: Leaving directory '/Users/clausklein/Downloads/beman'
 
-bash-5.3$ gmake check-installed-version
-cmake -S example -G Ninja -B build/check-installed-version \
-  -D CMAKE_CXX_STANDARD=26 \
+CXX=g++-16 CXXFLAGS='' gmake GNUMAKEFLAGS= check-installed-version
+gmake[1]: Entering directory '/Users/clausklein/Downloads/beman'
+rm -rf .cache build *.html compile_commands.json
+find . -name '*~' -delete
+cmake -S example -G Ninja -B build/check-installed-version -D CMAKE_CXX_STANDARD=26 \
   -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
--- The CXX compiler identification is Clang 23.1.2
--- Detecting CXX compiler ABI info
--- Detecting CXX compiler ABI info - done
--- Check for working CXX compiler:
-    /usr/local/Cellar/llvm/23.1.2/bin/clang++-23 - skipped
--- Detecting CXX compile features
--- Detecting CXX compile features - done
--- Configuring done (3.2s)
--- Generating done (0.0s)
--- Build files have been written to:
-    /Users/clausklein/Downloads/beman/build/check-installed-version
 ninja -C build/check-installed-version test
-ninja: Entering directory `build/check-installed-version'
-[11/12] Running tests...
-Test project /Users/clausklein/Downloads/beman/build/check-installed-version
-    Start 1: example_test
-1/1 Test #1: example_test .....................   Passed    0.32 sec
-
-100% tests passed out of 1
-
-Total Test time (real) =   0.70 sec
-
-bash-5.3$ CXX=g++-16 gmake check-installed-version
-cmake -S example -G Ninja -B build/check-installed-version \
-  -D CMAKE_CXX_STANDARD=26 \
-  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
--- The CXX compiler identification is GNU 16.2.0
--- Checking whether CXX compiler has -isysroot
--- Checking whether CXX compiler has -isysroot - yes
--- Checking whether CXX compiler supports OSX deployment target flag
--- Checking whether CXX compiler supports OSX deployment target flag - yes
--- Detecting CXX compiler ABI info
--- Detecting CXX compiler ABI info - done
--- Check for working CXX compiler: /usr/local/bin/g++-16 - skipped
--- Detecting CXX compile features
--- Detecting CXX compile features - done
--- Configuring done (7.9s)
--- Generating done (0.0s)
--- Build files have been written to:
-    /Users/clausklein/Downloads/beman/build/check-installed-version
-ninja -C build/check-installed-version test
-ninja: Entering directory `build/check-installed-version'
-[11/12] Running tests...
-Test project /Users/clausklein/Downloads/beman/build/check-installed-version
-    Start 1: example_test
-1/1 Test #1: example_test .....................   Passed    0.63 sec
-
-100% tests passed out of 1
-
-Total Test time (real) =   0.73 sec
+gmake[1]: Leaving directory '/Users/clausklein/Downloads/beman'
 bash-5.3$
+```
+
+#### Or
+
+```bash
+bash-5.3$ gmake install-build-with-gcc -n
+CXX=g++-16 CXXFLAGS='' gmake GNUMAKEFLAGS= mostlyclean all install
+gmake[1]: Entering directory '/Users/clausklein/Downloads/beman'
+rm -rf .cache build *.html compile_commands.json
+find . -name '*~' -delete
+cmake --version
+cmake -S . -B build -G Ninja -D CMAKE_CXX_STANDARD=26 \
+  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF \
+  --log-level=VERBOSE \
+  # --debug-find-pkg=beman.utf_view --debug-find-pkg=beman.transform_view \
+  # -D BEMAN_UTF_VIEW_USE_MODULES=ON -D BEMAN_TRANSFORM_VIEW_USE_MODULES=ON \
+  # XXX -D CMAKE_PROJECT_TOP_LEVEL_INCLUDES=/Users/clausklein/Downloads/beman/cmake/provide_dependency.cmake
+ln -fs build/compile_commands.json .
+cmake --build build
+ctest --test-dir build --output-on-failure
+ninja --version
+ninja -C build install -v
+gmake[1]: Leaving directory '/Users/clausklein/Downloads/beman'
+
+CXX=clang++-23 CXXFLAGS=-stdlib=libc++ gmake GNUMAKEFLAGS= check-installed-version
+gmake[1]: Entering directory '/Users/clausklein/Downloads/beman'
+rm -rf .cache build *.html compile_commands.json
+find . -name '*~' -delete
+cmake -S example -G Ninja -B build/check-installed-version -D CMAKE_CXX_STANDARD=26 \
+  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
+ninja -C build/check-installed-version test
+gmake[1]: Leaving directory '/Users/clausklein/Downloads/beman'
+bash-5.3$ 
 ```
