@@ -10,8 +10,6 @@ project(utf_view_smoke LANGUAGES CXX)
 enable_testing()
 find_package(beman.utf_view CONFIG REQUIRED)
 
-# XXX add_compile_definitions(BEMAN_UTF_VIEW_USE_MODULES=0 BEMAN_TRANSFORM_VIEW_USE_MODULES=0)
-
 add_executable(utf_view_smoke main.cpp)
 target_compile_features(utf_view_smoke PRIVATE cxx_std_23)
 

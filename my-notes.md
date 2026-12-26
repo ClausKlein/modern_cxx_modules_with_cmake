@@ -52,3 +52,127 @@ macro to adapt to either installation, but setting the CMake option to `OFF` in
 the consumer leaves the installed generated header unchanged. The source-level
 marker describes the package variant. CMake still needs matching exported
 targets and module metadata to build its import graph.
+
+## Problems with `module :private;`
+
+### g++-16 does not support this!
+
+```cpp
+// Global module fragment. Keep the existing header declarations
+// attached to the global module so they can be re-exported below.
+module;
+#include <example/text_size.hpp>
+
+export module example.text_size;
+import std;
+
+export namespace example {
+    // Re-export the existing header function.
+    using ::example::text_size;
+
+    // Public API. Importers can call this function.
+    [[nodiscard]] auto
+    total_text_size(std::span<const std::string_view> texts) noexcept
+        -> std::size_t;
+} // namespace example
+
+static_assert(std::same_as<decltype(example::text_size("abc")), std::size_t>);
+
+// Private module fragment. This .cppm is the module's sole unit.
+module :private;
+
+namespace example {
+namespace {
+    // Internal helper. The unnamed namespace gives it internal linkage.
+    [[nodiscard]] auto my_intern_helper(std::string_view text) noexcept
+        -> std::size_t
+    {
+        return text_size(text);
+    }
+} // namespace
+
+// Definition of the public function declared above.
+// Importers call it through the exported declaration.
+auto total_text_size(std::span<const std::string_view> texts) noexcept
+    -> std::size_t
+{
+    std::size_t total = 0;
+    for (auto text : texts) {
+        total += my_intern_helper(text);
+    }
+    return total;
+}
+} // namespace example
+```
+
+### A possible solution is current example project!
+
+Each consumer can build its own BMI from the installed module interface. The
+`inline total_text_size()` definition eliminates the out-of-line symbol that
+failed to link across libc++ and libstdc++.
+
+#### Either
+
+```bash
+bash-5.3$ gmake install-build-with-clang -n
+CXX=clang++-23 CXXFLAGS=-stdlib=libc++ gmake GNUMAKEFLAGS= mostlyclean all install
+gmake[1]: Entering directory '/Users/clausklein/Downloads/beman'
+rm -rf .cache build *.html compile_commands.json
+find . -name '*~' -delete
+cmake --version
+cmake -S . -B build -G Ninja -D CMAKE_CXX_STANDARD=26 \
+  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF \
+  --log-level=VERBOSE \
+  # --debug-find-pkg=beman.utf_view --debug-find-pkg=beman.transform_view \
+  # -D BEMAN_UTF_VIEW_USE_MODULES=ON -D BEMAN_TRANSFORM_VIEW_USE_MODULES=ON \
+  # XXX -D CMAKE_PROJECT_TOP_LEVEL_INCLUDES=/Users/clausklein/Downloads/beman/cmake/provide_dependency.cmake
+ln -fs build/compile_commands.json .
+cmake --build build
+ctest --test-dir build --output-on-failure
+ninja --version
+ninja -C build install -v
+gmake[1]: Leaving directory '/Users/clausklein/Downloads/beman'
+
+CXX=g++-16 CXXFLAGS='' gmake GNUMAKEFLAGS= check-installed-version
+gmake[1]: Entering directory '/Users/clausklein/Downloads/beman'
+rm -rf .cache build *.html compile_commands.json
+find . -name '*~' -delete
+cmake -S example -G Ninja -B build/check-installed-version -D CMAKE_CXX_STANDARD=26 \
+  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
+ninja -C build/check-installed-version test
+gmake[1]: Leaving directory '/Users/clausklein/Downloads/beman'
+bash-5.3$
+```
+
+#### Or
+
+```bash
+bash-5.3$ gmake install-build-with-gcc -n
+CXX=g++-16 CXXFLAGS='' gmake GNUMAKEFLAGS= mostlyclean all install
+gmake[1]: Entering directory '/Users/clausklein/Downloads/beman'
+rm -rf .cache build *.html compile_commands.json
+find . -name '*~' -delete
+cmake --version
+cmake -S . -B build -G Ninja -D CMAKE_CXX_STANDARD=26 \
+  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF \
+  --log-level=VERBOSE \
+  # --debug-find-pkg=beman.utf_view --debug-find-pkg=beman.transform_view \
+  # -D BEMAN_UTF_VIEW_USE_MODULES=ON -D BEMAN_TRANSFORM_VIEW_USE_MODULES=ON \
+  # XXX -D CMAKE_PROJECT_TOP_LEVEL_INCLUDES=/Users/clausklein/Downloads/beman/cmake/provide_dependency.cmake
+ln -fs build/compile_commands.json .
+cmake --build build
+ctest --test-dir build --output-on-failure
+ninja --version
+ninja -C build install -v
+gmake[1]: Leaving directory '/Users/clausklein/Downloads/beman'
+
+CXX=clang++-23 CXXFLAGS=-stdlib=libc++ gmake GNUMAKEFLAGS= check-installed-version
+gmake[1]: Entering directory '/Users/clausklein/Downloads/beman'
+rm -rf .cache build *.html compile_commands.json
+find . -name '*~' -delete
+cmake -S example -G Ninja -B build/check-installed-version -D CMAKE_CXX_STANDARD=26 \
+  -D CMAKE_SKIP_TEST_ALL_DEPENDENCY=OFF --fresh
+ninja -C build/check-installed-version test
+gmake[1]: Leaving directory '/Users/clausklein/Downloads/beman'
+bash-5.3$ 
+```

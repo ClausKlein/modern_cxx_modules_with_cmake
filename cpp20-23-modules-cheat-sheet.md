@@ -110,6 +110,13 @@ Beman uses the module-attachment style Clang calls ABI-breaking. In a module-ena
 | In the interface body | Use `export` for public declarations. |
 | At the end of a single-unit module | Use `module :private;` when the primary interface also contains private definitions. |
 
+## Ceveats
+
+Private module fragment is not supported by all compilers, e.g. g++-16!
+
+Prefer header-only definitions for small helpers. See e.g.
+[example/text_size.hpp](example/text_size.hpp)
+
 ## Glossary
 
 | Term | Meaning |

@@ -6,11 +6,8 @@ import std;
 
 export namespace example {
 using ::example::text_size;
-
-// NOTE: module :private; interface only; static implemented!
-[[nodiscard]] auto
-total_text_size(std::span<const std::string_view> texts) noexcept
-  -> std::size_t;
+using ::example::total_text_size;
 } // namespace example
 
 static_assert(std::same_as<decltype(example::text_size("abc")), std::size_t>);
+static_assert(example::total_text_size(std::array{std::string_view{"abc"}}) == 3);
