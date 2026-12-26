@@ -293,6 +293,18 @@ to only import them in the _implementation unit_.
 > [Reachability](https://timsong-cpp.github.io/cppwp/std23/module.reach) ·
 > [Import declarations](https://timsong-cpp.github.io/cppwp/std23/module.import)
 
+## Module styles in existing projects
+
+The examples below distinguish how declarations are attached from how public
+names are exported.
+
+| Project | Module style | Source |
+| --- | --- | --- |
+| {fmt} via my fmt-module | The default build attaches declarations to the named module and uses export macros. Defining `FMT_ATTACH_TO_GLOBAL_MODULE` enables the export extern-C++ style. The supplied CMake configuration leaves this macro disabled. | [Module interface](https://github.com/ClausKlein/fmt-module/blob/HEAD/module/fmt.cppm) · [CMake configuration](https://github.com/ClausKlein/fmt-module/blob/HEAD/CMakeLists.txt) |
+| `magic_enum` | Includes its declaration headers inside `extern "C++"` for global-module attachment, then exports selected names through `using` declarations. | [Module interface](https://github.com/Neargye/magic_enum/blob/HEAD/module/magic_enum.cppm) |
+| Boost | The Boost module guide recommends the ABI-breaking style. Library declarations are emitted in the named-module purview and public declarations are marked with export macros. | [Boost module guide](https://github.com/anarthal/boost-cmake/blob/e29bc2a5bd3493d353bf597610d4b32b5a11d0dc/modules.md) |
+| Beman UTF View and Transform View | Both emit their declarations inside an export block in the named-module purview. This follows the ABI-breaking style, with compatibility headers that can forward to the module. | [UTF View interface](https://github.com/bemanproject/utf_view/blob/HEAD/include/beman/utf_view/utf_view.cppm) · [Transform View interface](https://github.com/bemanproject/transform_view/blob/HEAD/include/beman/transform_view/transform_view.cppm) |
+
 ## Notes about the used Beman `CXX_MODULES` concept
 
 Beman `utf_view` and `transform_view` use Clang’s ABI-breaking style. Their
@@ -307,3 +319,10 @@ consumer source because both reach the same module.
 
 It gives no ABI guarantee between the separately built header-only and module
 variants.
+
+## A general requirement for `CXX_MODULES` should be
+
+A module that claims compatibility with its existing headers must pass both
+usage orders in a single translation unit: `#include` followed by `import`, and
+`import` followed by `#include`. Each test must use the public API and compile and
+link on every supported toolchain.
